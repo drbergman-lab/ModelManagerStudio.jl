@@ -25,6 +25,18 @@ createProject()
         @test inputs[:custom_code].folder == "0_template"
     end
 
+    @testset "Variations" begin
+        @test !ModelManagerStudio.variation_exists("overall/max_time")
+        ModelManagerStudio.create_variation("overall/max_time", "[12.0, 24.0]", "max_time")
+        @test ModelManagerStudio.variation_exists("overall/max_time")
+        @test ModelManagerStudio.get_current_variations() == [["max_time", "12.0 24.0"]]
+    end
+
+    @testset "main and keyword arguments" begin
+        @test isdefined(ModelManagerStudio, :main)
+        @test ModelManagerStudio.studio_initialize_model_manager("."; auto_upgrade = false)
+    end
+
     @testset "Colors" begin
         for scheme in ModelManagerStudio.random_color_scheme_list()
             ENV["STUDIO_COLOR_TOKEN"] = scheme

@@ -2,6 +2,7 @@ module ModelManagerStudio
 
 # Write your package code here.
 using QML, PhysiCellModelManager, LightXML, Compat, Distributions
+import ModelManager # for internals PhysiCellModelManager does not import (variationTarget, variationValues)
 
 export main
 
@@ -9,7 +10,7 @@ export main
 
 include("colors.jl")
 include("record.jl")
-VERSION >= v"1.11" && include("main.jl")
+include("main.jl")
 
 global current_required_locations
 global current_optional_locations
@@ -69,14 +70,15 @@ function init_model_manager_gui(args::Vararg{AbstractString}; kwargs...)
 end
 
 """
-    studio_initialize_model_manager(args::Vararg{AbstractString})
+    studio_initialize_model_manager(args::Vararg{AbstractString}; kwargs...)
 
 Internal function to initialize the Model Manager with the specified arguments.
+The keyword arguments go to `initializeModelManager` (for example `auto_upgrade = true`).
 Called by [`init_model_manager_gui`](@ref).
 """
-function studio_initialize_model_manager(args::Vararg{AbstractString})
+function studio_initialize_model_manager(args::Vararg{AbstractString}; kwargs...)
     path_to_physicell, path_to_data = get_pcmm_paths(args...)
-    initializeModelManager(path_to_physicell, path_to_data)
+    initializeModelManager(path_to_physicell, path_to_data; kwargs...)
     return PhysiCellModelManager.isInitialized()
 end
 
@@ -514,7 +516,7 @@ end
 
 function find_variation_index(target::Vector{<:AbstractString})
     global tokens_avs
-    return findfirst(tokens_av -> PhysiCellModelManager.variationTarget(tokens_av[2]).xml_path == target, tokens_avs)
+    return findfirst(tokens_av -> ModelManager.variationTarget(tokens_av[2]).xml_path == target, tokens_avs)
 end
 
 function run_simulation()

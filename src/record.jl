@@ -101,7 +101,7 @@ function record_run()
     last_record = :run
 end
 
-value_string(dv::DiscreteVariation) = PhysiCellModelManager.variationValues(dv)
+value_string(dv::DiscreteVariation) = ModelManager.variationValues(dv)
 
 function value_string(dv::DistributedVariation)
     d = dv.distribution
